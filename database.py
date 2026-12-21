@@ -789,8 +789,7 @@ def update_resource(resource_id, resource_name, resource_type, location, availab
         """
         cursor.execute(
             query,
-            (resource_name.strip(), resource_type.strip(), location.strip(), availability.strip(), resource_id.strip()),
-        )
+            (resource_name.strip(), resource_type.strip(), location.strip(), availability.strip(), int(str(resource_id).strip())))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No resource found with ID '{resource_id}'."
@@ -812,7 +811,7 @@ def delete_resource(resource_id):
         conn = get_connection()
         cursor = conn.cursor()
         query = "DELETE FROM resources WHERE resource_id = %s"
-        cursor.execute(query, (resource_id.strip(),))
+        cursor.execute(query, (int(str(resource_id).strip()),))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No resource found with ID '{resource_id}'."
