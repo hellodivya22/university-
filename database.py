@@ -234,7 +234,7 @@ def update_student(student_id, name, email, department, academic_year):
             SET name = %s, email = %s, department = %s, academic_year = %s
             WHERE student_id = %s
         """
-        cursor.execute(query, (name.strip(), email.strip(), department.strip(), academic_year.strip(), student_id.strip()))
+        cursor.execute(query, (name.strip(), email.strip(), department.strip(), academic_year.strip(), int(str(student_id).strip())))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No student found with ID '{student_id}'."
@@ -258,7 +258,7 @@ def delete_student(student_id):
         conn = get_connection()
         cursor = conn.cursor()
         query = "DELETE FROM students WHERE student_id = %s"
-        cursor.execute(query, (student_id.strip(),))
+        cursor.execute(query, (int(str(student_id).strip()),))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No student found with ID '{student_id}'."
