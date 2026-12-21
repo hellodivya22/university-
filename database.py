@@ -600,7 +600,7 @@ def assign_faculty_to_course(course_id, faculty_id):
         cursor = conn.cursor()
         clean_faculty_id = _normalize_faculty_id(faculty_id)
         query = "UPDATE courses SET faculty_id = %s WHERE course_id = %s"
-        cursor.execute(query, (clean_faculty_id, course_id.strip()))
+        cursor.execute(query, (clean_faculty_id, int(str(course_id).strip())))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No course found with ID '{course_id}'."
