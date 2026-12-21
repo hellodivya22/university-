@@ -575,7 +575,7 @@ def update_course(course_id, course_name, department, faculty_id=None):
             SET course_name = %s, department = %s, faculty_id = %s
             WHERE course_id = %s
         """
-        cursor.execute(query, (course_name.strip(), department.strip(), clean_faculty_id, course_id.strip()))
+        cursor.execute(query, (course_name.strip(), department.strip(), clean_faculty_id, int(str(course_id).strip())))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No course found with ID '{course_id}'."
@@ -626,7 +626,7 @@ def delete_course(course_id):
         conn = get_connection()
         cursor = conn.cursor()
         query = "DELETE FROM courses WHERE course_id = %s"
-        cursor.execute(query, (course_id.strip(),))
+        cursor.execute(query, (int(str(course_id).strip()),))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No course found with ID '{course_id}'."
