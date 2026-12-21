@@ -398,27 +398,48 @@ def update_faculty(faculty_id, name, email, department):
 
 
 def delete_faculty(faculty_id):
-    """Delete a faculty member from MySQL (assigned courses become unassigned)."""
     conn = None
     cursor = None
+
     try:
         conn = get_connection()
         cursor = conn.cursor()
-        query = "DELETE FROM faculty WHERE faculty_id = %s"
-        cursor.execute(query, (int(str(faculty_id).strip()),))
-        conn.commit()
+
+        faculty_id = int(str(faculty_id).strip())
+
+        # First, unassign this faculty member from courses
+        cursor.execute(
+            "UPDATE courses SET faculty_id = NULL WHERE faculty_id = %s",
+            (faculty_id,)
+        )
+
+        # Then delete the faculty record
+        cursor.execute(
+            "DELETE FROM faculty WHERE faculty_id = %s",
+            (faculty_id,)
+        )
+
         if cursor.rowcount == 0:
-            return False, f"No faculty member found with ID '{faculty_id}'."
-        return True, f"Faculty member '{faculty_id}' deleted permanently."
-    except Error as err:
+            conn.rollback()
+            return False, f"No faculty found with ID '{faculty_id}'."
+
+        conn.commit()
+
+        return True, (
+            f"Faculty '{faculty_id}' deleted successfully. "
+            "Assigned courses are now unassigned."
+        )
+
+    except (Error, ValueError) as err:
+        if conn is not None:
+            conn.rollback()
         return False, f"Database error while deleting faculty: {err}"
+
     finally:
         if cursor is not None:
             cursor.close()
         if conn is not None and conn.is_connected():
             conn.close()
-
-
 # ============================================================================
 # COURSE MANAGEMENT (CRUD + FACULTY ASSIGNMENT)
 # ============================================================================
