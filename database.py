@@ -405,7 +405,7 @@ def delete_faculty(faculty_id):
         conn = get_connection()
         cursor = conn.cursor()
         query = "DELETE FROM faculty WHERE faculty_id = %s"
-        cursor.execute(query, (faculty_id.strip(),))
+        cursor.execute(query, (_id_value_(faculty_id),))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No faculty member found with ID '{faculty_id}'."
