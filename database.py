@@ -381,7 +381,7 @@ def update_faculty(faculty_id, name, email, department):
             SET name = %s, email = %s, department = %s
             WHERE faculty_id = %s
         """
-        cursor.execute(query, (name.strip(), email.strip(), department.strip(), faculty_id.strip()))
+        cursor.execute(query, (name.strip(), email.strip(), department.strip(), int(faculty_id)))
         conn.commit()
         if cursor.rowcount == 0:
             return False, f"No faculty member found with ID '{faculty_id}'."
